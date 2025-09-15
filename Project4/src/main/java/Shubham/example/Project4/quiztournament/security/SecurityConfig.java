@@ -26,14 +26,8 @@ public class SecurityConfig {
     @Autowired
     private JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
-    @Autowired // ← CHANGE THIS: Remove the @Bean method and use injection
+    @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
-
-    // REMOVE THIS METHOD:
-    // @Bean
-    // public JwtAuthenticationFilter jwtAuthenticationFilter() {
-    //     return new JwtAuthenticationFilter();
-    // }
 
     @Bean
     public PasswordEncoder passwordEncoder() {

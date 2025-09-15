@@ -13,6 +13,7 @@ import Shubham.example.Project4.quiztournament.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -34,20 +35,27 @@ public class AuthController {
     @Autowired
     private JwtTokenProvider tokenProvider;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @PostMapping("/login")
     public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
-        String token = authService.authenticateUser(loginRequest);
-        String role = authService.getUserRole(loginRequest.getUsername());
+        try {
+            String token = authService.authenticateUser(loginRequest);
+            String role = authService.getUserRole(loginRequest.getUsername());
 
-        // Get user details
-        if ("ADMIN".equals(role)) {
-            Admin admin = adminRepository.findByUsername(loginRequest.getUsername())
-                    .orElseThrow(() -> new RuntimeException("Admin not found"));
-            return ResponseEntity.ok(new AuthResponse(token, admin.getId(), admin.getUsername(), admin.getEmail(), role));
-        } else {
-            Player player = playerRepository.findByUsername(loginRequest.getUsername())
-                    .orElseThrow(() -> new RuntimeException("Player not found"));
-            return ResponseEntity.ok(new AuthResponse(token, player.getId(), player.getUsername(), player.getEmail(), role));
+            // Get user details
+            if ("ADMIN".equals(role)) {
+                Admin admin = adminRepository.findByUsername(loginRequest.getUsername())
+                        .orElseThrow(() -> new RuntimeException("Admin not found"));
+                return ResponseEntity.ok(new AuthResponse(token, admin.getId(), admin.getUsername(), admin.getEmail(), role));
+            } else {
+                Player player = playerRepository.findByUsername(loginRequest.getUsername())
+                        .orElseThrow(() -> new RuntimeException("Player not found"));
+                return ResponseEntity.ok(new AuthResponse(token, player.getId(), player.getUsername(), player.getEmail(), role));
+            }
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Invalid username or password");
         }
     }
 

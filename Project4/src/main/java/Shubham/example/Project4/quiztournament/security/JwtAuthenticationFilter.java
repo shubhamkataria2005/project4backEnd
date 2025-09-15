@@ -15,19 +15,38 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
 
-@Component // ← ADD THIS ANNOTATION
+@Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    @Autowired // ← ADD THIS INJECTION
+    @Autowired
     private JwtTokenProvider tokenProvider;
 
-    @Autowired // ← ADD THIS INJECTION
+    @Autowired
     private UserDetailsService userDetailsService;
+
+    // List of public endpoints that don't require JWT authentication
+    private static final List<String> PUBLIC_ENDPOINTS = Arrays.asList(
+            "/api/auth/login",
+            "/api/auth/register/admin",
+            "/api/auth/register/player",
+            "/error"
+    );
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
+
+        String requestURI = request.getRequestURI();
+
+        // Skip JWT processing for public endpoints
+        if (isPublicEndpoint(requestURI)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         try {
             String jwt = getJwtFromRequest(request);
 
@@ -46,6 +65,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private boolean isPublicEndpoint(String requestURI) {
+        return PUBLIC_ENDPOINTS.stream().anyMatch(requestURI::startsWith);
     }
 
     private String getJwtFromRequest(HttpServletRequest request) {

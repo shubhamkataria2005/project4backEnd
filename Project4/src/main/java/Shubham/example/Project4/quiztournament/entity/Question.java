@@ -16,7 +16,7 @@ public class Question {
 
     private String correctAnswer;
 
-    @Column(columnDefinition = "JSON")
+    @Column(columnDefinition = "TEXT")
     private String incorrectAnswers; // Stored as JSON array
 
     @ManyToOne
